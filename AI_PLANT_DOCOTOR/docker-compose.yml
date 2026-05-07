@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: ai-plant-doctor
+    ports:
+      - "5000:5000"
+      - "8501:8501"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - ./dataset:/app/dataset
+    environment:
+      - FLASK_ENV=development
+      - DATABASE_URL=sqlite:///plant_doctor.db
+      - LOG_LEVEL=INFO
+    command: python flask_app.py
+    stdin_open: true
+    tty: true
+
+  streamlit:
+    build: .
+    container_name: ai-plant-doctor-streamlit
+    ports:
+      - "8502:8501"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+      - ./models:/app/models
+    environment:
+      - FLASK_ENV=development
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0
+    depends_on:
+      - app
+
+volumes:
+  uploads:
+  logs:
+  models:
